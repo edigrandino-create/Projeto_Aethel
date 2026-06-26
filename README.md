@@ -101,9 +101,11 @@ Desenvolvida para o **operador de plantão e engenheiro de confiabilidade**, foc
 
 - **Semáforos de Status:** F01 / F02 / F03 com indicador OK/! (estado no último segundo registrado)
 - **Status por Modo de Falha:** RNF · PWF · TWF · HDF — semáforo individual por tipo de falha
-- **Tabela de Ocorrências:** Exibe apenas os timestamps em que houve `Machine_failure = 1` — o log de falhas do parque
+- **Tabela de Ocorrências:** Filtro visual `Machine_failure = 1` + Top N = 200 no Timestamp — exibe apenas os 200 registros de falha mais recentes
 - **Gauges:** Tool_Wear/Min e Estresse Mecânico (`Tool_wear × Torque`) com escala visual
-- **Gráficos de Linha:** Torque × RPM · Temperaturas (Processo e Ar) · Torque Mínimo ao longo do tempo
+- **Gráficos de Linha:** Filtro visual Top N = 30 no Timestamp — janela deslizante das 30 leituras mais recentes, criando o efeito de atualização em tempo real sem DAX
+
+> **Técnica de janela em tempo real:** Em vez de calcular datas via DAX, os gráficos de série temporal usam o filtro nativo **Top N no Timestamp** do Power BI. Com N = 30 (ou N = 1 para o estado instantâneo), o visual sempre exibe as leituras mais recentes automaticamente a cada atualização — simples, eficiente e sem overhead de medida.
 
 A aba possui **dois modos de interação:**
 
@@ -227,10 +229,13 @@ RETURN SWITCH(UltimoStatus, 1, "!", 0, "OK", " ")
 
 ## ⚙️ Desafios Técnicos Superados
 
-### 1. 🕐 Isolamento Temporal sem `TODAY()`
-Os dados são simulados e acumulados historicamente — `TODAY()` retornaria a data real da máquina, não o "dia atual" da simulação. A solução foi usar `INT(MAX(Timestamp))` para extrair a data inteira do registro mais recente, criando um "hoje simulado" que funciona independente de quando o arquivo é aberto.
+### 1. 🕐 Duas abordagens para isolamento temporal — DAX vs. filtro nativo
+O projeto enfrentou o mesmo problema em dois contextos diferentes e resolveu de formas distintas:
 
-> 💡 **Aprendizado:** Nem sempre as funções de Time Intelligence padrão são a resposta. Entender o comportamento do motor VertiPaq e criar variáveis que simulam o contexto necessário é uma habilidade distinta de simplesmente aplicar `DATESINPERIOD` ou `SAMEPERIODLASTYEAR`.
+- **Aba 1 — Medidas DAX:** Os KPIs de taxa de falhas e horas trabalhadas precisam de um "hoje simulado" calculado dinamicamente. A solução foi usar `INT(MAX(Timestamp))` dentro das medidas para extrair a data do registro mais recente e filtrar apenas aquele dia — sem depender de `TODAY()`, que retornaria a data real do sistema
+- **Aba 2 — Gráficos de série temporal:** Os gráficos de linha precisam mostrar apenas as leituras mais recentes. A solução foi o filtro nativo **Top N no Timestamp** do Power BI (N = 30 para os gráficos, N = 1 para o estado instantâneo) — sem nenhum DAX, o visual sempre exibe as N leituras mais recentes a cada atualização
+
+> 💡 **Aprendizado:** O mesmo problema — "mostrar apenas dados recentes" — tem soluções diferentes dependendo do contexto. Para métricas calculadas, o DAX com variáveis é o caminho. Para visuais de série temporal em tempo real, o filtro Top N nativo é mais simples, mais eficiente e mais fácil de manter.
 
 ### 2. ⚡ Conflito de Acesso Simultâneo ao CSV
 O Power BI lê o arquivo CSV periodicamente para atualizar os dados, enquanto o simulador escreve nele continuamente. Sem tratamento, isso gera erros `EBUSY` (arquivo bloqueado). A solução foi implementar uma **fila de gravação assíncrona** no Node.js: as linhas geradas são enfileiradas em memória e escritas no arquivo apenas quando ele está disponível, com retry automático de 200ms em caso de conflito.
