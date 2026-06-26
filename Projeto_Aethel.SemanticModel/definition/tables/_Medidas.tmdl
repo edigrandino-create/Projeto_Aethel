@@ -1,0 +1,179 @@
+table _Medidas
+	lineageTag: 088a70c5-b2d1-435d-b328-82fbcadc3f02
+
+	measure Total_Leituras = COUNTROWS(telemetria_sensores)
+		formatString: 0
+		lineageTag: b9e19997-fcfd-4af3-99c8-6cd1fae1797e
+
+	measure Taxa_Falha_Global =
+			
+			DIVIDE(
+			    CALCULATE([Total_Leituras], telemetria_sensores[Machine_failure] = 1),
+			    [Total_Leituras],
+			    0
+			)
+		lineageTag: becf8a5a-f18d-405a-be60-72fe8e15cc2f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Torque_x10 = SUMX(telemetria_sensores, telemetria_sensores[Torque_Nm] * 10)
+		lineageTag: 7774a89e-6047-4aaa-a5eb-71b5a3eafd43
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Estresse_Fresadora_Total =
+			
+			CALCULATE(
+			    MAXX(telemetria_sensores, telemetria_sensores[Tool_wear_min] * telemetria_sensores[Torque_Nm])
+			)
+		lineageTag: b5c2b89a-bfe7-4740-a62d-829c600599f7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Diferencial_Temperatura =
+			
+			CALCULATE(
+			    MAXX(telemetria_sensores, telemetria_sensores[Process_temperature_K] - telemetria_sensores[Air_temperature_K])
+			)
+		lineageTag: aa925bdd-7aca-4cac-853e-a11c3a62491c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Taxa_Falhas_Fresadora_02_Hoje = ```
+			
+			VAR UltimoDiaSimulacao = INT(MAX(telemetria_sensores[Timestamp]))
+			VAR PrimeiroRowDoDia = CALCULATE(MIN(telemetria_sensores[Timestamp]), INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao)
+			VAR UltimoRowDoDia = CALCULATE(MAX(telemetria_sensores[Timestamp]), INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao)
+			VAR HorasTrabalhadas = (UltimoRowDoDia - PrimeiroRowDoDia) * 24
+			
+			VAR TotalFalhas = 
+			    CALCULATE(
+			        SUM(telemetria_sensores[Machine_failure]),
+			        telemetria_sensores[Asset_ID] = "FRESADORA_02",
+			        INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao
+			    )
+			RETURN
+			DIVIDE(TotalFalhas, HorasTrabalhadas, 0)
+			```
+		isHidden
+		lineageTag: c545a09c-63b9-4ac0-9df0-dcf05f79eae9
+
+		changedProperty = IsHidden
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Taxa_Falhas_Total_Parque_Hoje = ```
+			
+			VAR UltimoDiaSimulacao = INT(MAX(telemetria_sensores[Timestamp]))
+			VAR TotalFalhasParque = 
+			    CALCULATE(
+			        SUM(telemetria_sensores[Machine_failure]),
+			        INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao
+			    )
+			RETURN
+			DIVIDE(
+			    TotalFalhasParque,
+			    [Horas_Trabalho_Hoje],
+			    0
+			)
+			```
+		lineageTag: 23673ae6-a917-4888-a115-b8bdf47ea79b
+
+	measure Total_Maquinas_Ativas = ```
+			
+			VAR UltimoSegundo= MAX(telemetria_sensores[Timestamp])
+			
+			VAR MaquinasAtivas = 
+			    CALCULATE(
+			        DISTINCTCOUNT(telemetria_sensores[Asset_ID]),
+			        FILTER(
+			            ALL(telemetria_sensores), 
+			            telemetria_sensores[Timestamp] = UltimoSegundo && 
+			            telemetria_sensores[Machine_failure] = 0
+			        )
+			    )
+			RETURN
+			MaquinasAtivas
+			```
+		formatString: 0
+		lineageTag: f301c16e-8d77-4a4c-b09a-ceeae84ccf69
+
+	measure Produção_Hoje =
+			
+			VAR UltimoDiaSimulacao = INT(MAX(telemetria_sensores[Timestamp]))
+			RETURN
+			CALCULATE(
+			    COUNT(telemetria_sensores[Product_ID]),
+			    INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao
+			)
+		formatString: 0
+		lineageTag: b3aa2fb1-80cb-4053-b687-d31489b9d69a
+
+	measure Taxa_Falhas_Total_Parque = ```
+			
+			VAR UltimoDiaSimulacao = INT(MAX(telemetria_sensores[Timestamp]))
+			VAR TotalFalhasParque = 
+			    CALCULATE(
+			        SUM(telemetria_sensores[Machine_failure]),
+			        INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao
+			    )
+			RETURN
+			
+			    TotalFalhasParque
+			    
+			
+			```
+		formatString: 0
+		lineageTag: d6d6e260-d106-48ae-9a5e-311ab8c1bcbf
+
+	measure Horas_Trabalho_Hoje = ```
+			
+			VAR UltimoDiaSimulacao = INT(MAX(telemetria_sensores[Timestamp])) -- Isola apenas a data do último registro gravado
+			VAR PrimeiroRowDoDia = 
+			    CALCULATE(
+			        MIN(telemetria_sensores[Timestamp]),
+			        INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao
+			    )
+			VAR UltimoRowDoDia = 
+			    CALCULATE(
+			        MAX(telemetria_sensores[Timestamp]),
+			        INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao
+			    )
+			VAR DiferencaEmDias = UltimoRowDoDia - PrimeiroRowDoDia
+			RETURN
+			DiferencaEmDias * 24
+			```
+		lineageTag: 6659506f-9cb0-402c-801c-a108e5caf635
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Taxa_Falhas_Hoje = ```
+			VAR UltimoDiaSimulacao = INT(MAX(telemetria_sensores[Timestamp]))
+			VAR PrimeiroRowDoDia = CALCULATE(MIN(telemetria_sensores[Timestamp]), INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao)
+			VAR UltimoRowDoDia = CALCULATE(MAX(telemetria_sensores[Timestamp]), INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao)
+			VAR HorasTrabalhadas = (UltimoRowDoDia - PrimeiroRowDoDia) * 24
+			
+			VAR TotalFalhas = 
+			    CALCULATE(
+			        SUM(telemetria_sensores[Machine_failure]),
+			        INT(telemetria_sensores[Timestamp]) = UltimoDiaSimulacao
+			    )
+			RETURN
+			DIVIDE(TotalFalhas, HorasTrabalhadas, 0)
+			```
+		lineageTag: a1b2c3d4-e5f6-7890-abcd-ef1234567893
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition _Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+

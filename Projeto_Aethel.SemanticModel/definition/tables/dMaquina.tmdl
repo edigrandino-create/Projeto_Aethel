@@ -1,0 +1,17 @@
+table dMaquina
+	lineageTag: b10b9a67-c100-4b00-a000-d8f000000001
+
+	column Asset_ID
+		lineageTag: e8f5f883-70b9-4a43-b0ca-55765faf58ca
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: telemetria_sensores[Asset_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dMaquina = calculated
+		mode: import
+		source = DISTINCT('telemetria_sensores'[Asset_ID])
+
+	annotation PBI_Id = 72e811c0f0004000b000000000000001
+

@@ -1,0 +1,25 @@
+table dProduto
+	lineageTag: b10b9a67-c100-4b00-a000-d8f000000002
+
+	column Product_ID
+		lineageTag: 5cfa17a8-002c-4ff9-8e7f-6b7b96c24d6b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: telemetria_sensores[Product_ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		lineageTag: 0325573c-ca18-4490-b009-a9c18fc2741d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: telemetria_sensores[Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dProduto = calculated
+		mode: import
+		source = SUMMARIZE('telemetria_sensores', 'telemetria_sensores'[Product_ID], 'telemetria_sensores'[Type])
+
+	annotation PBI_Id = 72e811c0f0004000b000000000000002
+

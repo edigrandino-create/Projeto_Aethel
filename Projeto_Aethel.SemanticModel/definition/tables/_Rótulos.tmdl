@@ -1,0 +1,112 @@
+table _Rótulos
+	lineageTag: d74d7282-1be5-4703-bbf3-c93e9d9fe7ac
+
+	measure Fresadora =
+			
+			VAR NomeOriginal = SELECTEDVALUE(Telemetria_Sensores[Asset_ID])
+			RETURN
+			    SUBSTITUTE(NomeOriginal, "FRESADORA_", "F")
+		lineageTag: e826fec2-9be9-4812-99e1-c02cead3bd8d
+
+	measure Status_Maquina = ```
+			
+			VAR UltimoTimestamp = MAX(Telemetria_Sensores[Timestamp])
+			VAR UltimoStatus = 
+			    CALCULATE(
+			        MAX(Telemetria_Sensores[Machine_failure]),
+			        Telemetria_Sensores[Timestamp] = UltimoTimestamp
+			    )
+			RETURN
+			    SWITCH(
+			        UltimoStatus,
+			        1, "!",
+			        0, "OK",
+			        " "
+			    )
+			```
+		lineageTag: ec43040f-2581-47a0-b316-2d7f3947479d
+
+	measure Status_RNF = ```
+			
+			VAR UltimoTimestamp = MAX(Telemetria_Sensores[Timestamp])
+			VAR UltimoStatus = 
+			    CALCULATE(
+			        MAX(telemetria_sensores[RNF]),
+			        Telemetria_Sensores[Timestamp] = UltimoTimestamp
+			    )
+			RETURN
+			    SWITCH(
+			        UltimoStatus,
+			        1, "!",
+			        0, "OK",
+			        " "
+			    )
+			```
+		lineageTag: 973d405d-98f9-456c-9432-9651a4481826
+
+	measure Status_PWF = ```
+			
+			VAR UltimoTimestamp = MAX(Telemetria_Sensores[Timestamp])
+			VAR UltimoStatus = 
+			    CALCULATE(
+			        MAX(telemetria_sensores[PWF]),
+			        Telemetria_Sensores[Timestamp] = UltimoTimestamp
+			    )
+			RETURN
+			    SWITCH(
+			        UltimoStatus,
+			        1, "!",
+			        0, "OK",
+			        " "
+			    )
+			```
+		lineageTag: ae21a8c8-a591-4fc6-9193-9bdb22098d00
+
+	measure Status_TNF = ```
+			
+			VAR UltimoTimestamp = MAX(Telemetria_Sensores[Timestamp])
+			VAR UltimoStatus = 
+			    CALCULATE(
+			        MAX(telemetria_sensores[TWF]),
+			        Telemetria_Sensores[Timestamp] = UltimoTimestamp
+			    )
+			RETURN
+			    SWITCH(
+			        UltimoStatus,
+			        1, "!",
+			        0, "OK",
+			        " "
+			    )
+			```
+		lineageTag: d3b4d703-cc29-44d6-8013-3a6488480633
+
+	measure Status_HDF = ```
+			
+			VAR UltimoTimestamp = MAX(Telemetria_Sensores[Timestamp])
+			VAR UltimoStatus = 
+			    CALCULATE(
+			        MAX(telemetria_sensores[HDF]),
+			        Telemetria_Sensores[Timestamp] = UltimoTimestamp
+			    )
+			RETURN
+			    SWITCH(
+			        UltimoStatus,
+			        1, "!",
+			        0, "OK",
+			        " "
+			    )
+			```
+		lineageTag: 87ad06f0-81b7-405d-941a-43ab0d6dbcd0
+
+	partition _Rótulos = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+

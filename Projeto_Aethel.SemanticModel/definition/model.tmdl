@@ -1,0 +1,25 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["telemetria_sensores","_Medidas","_Rótulos"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dCalendario
+ref table telemetria_sensores
+ref table _Medidas
+ref table DateTableTemplate_0b6948cc-b48f-4b47-b00c-8c1f2fe33fba
+ref table LocalDateTable_7ae7114f-3920-4ed8-a844-80a999e05267
+ref table _Rótulos
+ref table dMaquina
+ref table dProduto
+
+ref cultureInfo pt-BR
+

@@ -1,0 +1,170 @@
+table telemetria_sensores
+	lineageTag: 4f5c4012-9341-409f-afa8-bf7d3ba34e46
+
+	column Timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 2a948961-2bdf-4a4d-83d2-b5383f2155b3
+		summarizeBy: none
+		sourceColumn: Timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Asset_ID
+		dataType: string
+		isHidden
+		lineageTag: abd4fc37-3da3-4f95-9d98-c08b85e3ce64
+		summarizeBy: none
+		sourceColumn: Asset_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column UDI
+		dataType: string
+		lineageTag: a3d39a00-46d3-41ec-82f8-68d8d88e5c83
+		summarizeBy: none
+		sourceColumn: UDI
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product_ID
+		dataType: string
+		isHidden
+		lineageTag: 03f5ac38-681d-412b-8485-4aea7615ec32
+		summarizeBy: none
+		sourceColumn: Product_ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		isHidden
+		lineageTag: 0a555b11-1099-4b54-aeed-c75cc8aa548d
+		summarizeBy: none
+		sourceColumn: Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Air_temperature_K
+		dataType: double
+		lineageTag: 9ffa2198-058b-48f1-8b4b-fe8df314499b
+		summarizeBy: sum
+		sourceColumn: Air_temperature_K
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Process_temperature_K
+		dataType: double
+		lineageTag: b3266ff7-2a78-4abe-be56-479e3cb1b323
+		summarizeBy: sum
+		sourceColumn: Process_temperature_K
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Rotational_speed_rpm
+		dataType: int64
+		formatString: 0
+		lineageTag: 4b278969-35a9-4139-8b8c-314118c09fac
+		summarizeBy: sum
+		sourceColumn: Rotational_speed_rpm
+
+		annotation SummarizationSetBy = Automatic
+
+	column Torque_Nm
+		dataType: double
+		lineageTag: 2cb5ea3c-ce8f-4f00-bd1e-e0082929c6d6
+		summarizeBy: sum
+		sourceColumn: Torque_Nm
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Tool_wear_min
+		dataType: int64
+		formatString: 0
+		lineageTag: 2d718f73-09a3-4ba4-b78b-588466d3501e
+		summarizeBy: sum
+		sourceColumn: Tool_wear_min
+
+		annotation SummarizationSetBy = Automatic
+
+	column Machine_failure
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b1a4a53-1f31-4c77-8be4-df437be48e98
+		summarizeBy: sum
+		sourceColumn: Machine_failure
+
+		annotation SummarizationSetBy = Automatic
+
+	column TWF
+		dataType: int64
+		formatString: 0
+		lineageTag: 07120590-4503-498b-8c6a-d04f64a154af
+		summarizeBy: sum
+		sourceColumn: TWF
+
+		annotation SummarizationSetBy = Automatic
+
+	column HDF
+		dataType: int64
+		formatString: 0
+		lineageTag: 580e6e8f-8c20-4cad-bd4f-941655678021
+		summarizeBy: sum
+		sourceColumn: HDF
+
+		annotation SummarizationSetBy = Automatic
+
+	column PWF
+		dataType: int64
+		formatString: 0
+		lineageTag: 77d32929-6ee1-4f8f-a76d-57657c3c677c
+		summarizeBy: sum
+		sourceColumn: PWF
+
+		annotation SummarizationSetBy = Automatic
+
+	column OSF
+		dataType: int64
+		formatString: 0
+		lineageTag: 00b5c5fa-c3eb-48d9-9799-743849369a07
+		summarizeBy: sum
+		sourceColumn: OSF
+
+		annotation SummarizationSetBy = Automatic
+
+	column RNF
+		dataType: int64
+		formatString: 0
+		lineageTag: 94f37e27-8e57-45ef-98bd-14c3f796e920
+		summarizeBy: sum
+		sourceColumn: RNF
+
+		annotation SummarizationSetBy = Automatic
+
+	partition telemetria_sensores = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents("C:\Users\edigr\.gemini\antigravity-ide\scratch\Sensor\telemetria_sensores.csv"),[Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    #"Tipo Alterado com Localidade" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos", {{"Air_temperature_K", type number}, {"Process_temperature_K", type number}, {"Torque_Nm", type number}}, "en-US"),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Tipo Alterado com Localidade",{{"Rotational_speed_rpm", Int64.Type}, {"Machine_failure", Int64.Type}, {"TWF", Int64.Type}, {"HDF", Int64.Type}, {"PWF", Int64.Type}, {"OSF", Int64.Type}, {"RNF", Int64.Type}, {"Timestamp", type datetimezone}, {"Tool_wear_min", Int64.Type}})
+				in
+				    #"Tipo Alterado"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

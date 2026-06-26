@@ -1,0 +1,12 @@
+{
+  "name": "sensor-simulador-iot",
+  "version": "1.0.0",
+  "description": "Simulador de Telemetria de Sensores IoT para Manutenção Preditiva (AI4I 2020) com persistência em CSV local",
+  "main": "simulador.js",
+  "scripts": {
+    "start": "node simulador.js"
+  },
+  "dependencies": {},
+  "author": "",
+  "license": "ISC"
+}
