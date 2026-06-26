@@ -37,7 +37,7 @@ Os conceitos que este projeto teve como foco praticar e consolidar:
 | Fase | Horas | Descrição |
 |------|-------|-----------|
 | 🔍 Pesquisa e Definição | 3h | Estudo do dataset AI4I 2020, definição das personas (gerente e operador), escopo do simulador |
-| 🤖 Simulador IoT | 5h | Desenvolvimento do motor de simulação em Node.js com física modelada, ciclo de manutenção e fila de gravação assíncrona |
+| 🤖 Simulador IoT | 5h | Desenvolvimento do motor de simulação em Node.js com física modelada, ciclo de manutenção e fila de gravação assíncrona — **desenvolvido com auxílio de IA** para poupar tempo e focar no desenvolvimento do dashboard |
 | 🧱 Estrutura e Modelagem | 4h | Construção do Star Schema, tabela calendário em DAX, medidas de tempo real |
 | 🎨 Interface Visual | 6h | Design das abas, semáforos de status, cards com formatação condicional por meta, drillthrough |
 
@@ -48,6 +48,9 @@ A separação entre as duas personas ficou clara e intencional: a Aba de Gestão
 
 **O que ainda está em desenvolvimento:**
 O modelo semântico tem oportunidade de maturação: as dimensões `dMaquina` e `dProduto` ainda são rasas (poucas colunas de atributos), o que limita análises mais granulares no futuro. O caminho do CSV no Power Query ainda está hardcoded — o próximo passo seria parametrizar via Parâmetro do Power Query para facilitar a portabilidade.
+
+**Sobre o uso de IA no projeto:**
+O simulador IoT (`simulador.js`) foi desenvolvido com auxílio de IA — a decisão foi intencional e estratégica: Node.js não é o foco de aprendizado deste projeto. Terceirizar a geração do dado para a IA permitiu concentrar as horas disponíveis no que realmente importava: modelagem dimensional, DAX e design do dashboard. Considero o uso de IA como ferramenta de produtividade parte legítima do fluxo de trabalho moderno, desde que o desenvolvedor entenda o que está sendo gerado e por quê.
 
 **Surpresa positiva:**
 A lógica de `INT(Timestamp)` para isolar o dia atual de simulação sem depender de `TODAY()` foi a solução mais criativa do projeto. O dado não existe "hoje" no sentido do calendário — existe no "último dia simulado". Resolver isso sem funções de time intelligence padrão foi o maior desafio técnico e a maior satisfação.
